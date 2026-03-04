@@ -1,0 +1,208 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { Skeleton } from '@/components/ui/LoadingSkeleton'
+import { fetchWithAuth } from '@/lib/fetchWithAuth'
+
+interface AdminStats {
+  totalProducts: number
+  publishedProducts: number
+  totalMessages: number
+  unreadMessages: number
+}
+
+interface StatCardProps {
+  label: string
+  value: number
+  icon: React.ReactNode
+  accent?: boolean
+  loading: boolean
+}
+
+function StatCard({ label, value, icon, accent = false, loading }: StatCardProps) {
+  return (
+    <div className={`bg-white rounded-2xl p-6 shadow-sm flex items-start gap-4 ${accent ? 'ring-2 ring-terracotta/30' : ''}`}>
+      <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${accent ? 'bg-terracotta text-white' : 'bg-cream text-terracotta'}`}>
+        {icon}
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm text-brown/60 font-medium">{label}</p>
+        {loading ? (
+          <Skeleton className="h-8 w-16 mt-1" />
+        ) : (
+          <p className="text-3xl font-serif text-brown mt-0.5">{value.toLocaleString()}</p>
+        )}
+      </div>
+    </div>
+  )
+}
+
+interface QuickLinkProps {
+  href: string
+  label: string
+  description: string
+  icon: React.ReactNode
+}
+
+function QuickLink({ href, label, description, icon }: QuickLinkProps) {
+  return (
+    <Link
+      href={href}
+      className="group bg-white rounded-2xl p-6 shadow-sm flex items-center gap-4 hover:shadow-md hover:ring-2 hover:ring-terracotta/30 transition-all duration-200"
+    >
+      <div className="w-12 h-12 rounded-xl bg-sage/20 text-sage flex items-center justify-center shrink-0 group-hover:bg-sage group-hover:text-white transition-colors duration-200">
+        {icon}
+      </div>
+      <div>
+        <p className="font-medium text-brown group-hover:text-terracotta transition-colors duration-200">{label}</p>
+        <p className="text-sm text-brown/50 mt-0.5">{description}</p>
+      </div>
+      <svg className="w-5 h-5 text-brown/30 ml-auto group-hover:text-terracotta transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+      </svg>
+    </Link>
+  )
+}
+
+export default function AdminDashboardPage() {
+  const [stats, setStats] = useState<AdminStats | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    async function fetchStats() {
+      try {
+        const res = await fetchWithAuth('/api/admin/stats')
+        if (!res.ok) throw new Error('Failed to load stats')
+        const data: AdminStats = await res.json()
+        setStats(data)
+      } catch {
+        setError('Could not load dashboard stats. Please refresh.')
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchStats()
+  }, [])
+
+  return (
+    <div className="max-w-5xl mx-auto space-y-8">
+      {/* Header */}
+      <div>
+        <h1 className="text-3xl font-serif text-brown">Dashboard</h1>
+        <p className="text-brown/60 mt-1 text-sm">Welcome back. Here&apos;s an overview of your store.</p>
+      </div>
+
+      {/* Error */}
+      {error && (
+        <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
+      {/* Stats grid */}
+      <section aria-label="Store statistics">
+        <h2 className="text-xs font-medium uppercase tracking-widest text-brown/40 mb-4">Overview</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCard
+            label="Total Products"
+            value={stats?.totalProducts ?? 0}
+            loading={loading}
+            icon={
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75}
+                  d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+            }
+          />
+          <StatCard
+            label="Published"
+            value={stats?.publishedProducts ?? 0}
+            loading={loading}
+            accent
+            icon={
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75}
+                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            }
+          />
+          <StatCard
+            label="Total Messages"
+            value={stats?.totalMessages ?? 0}
+            loading={loading}
+            icon={
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75}
+                  d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+            }
+          />
+          <StatCard
+            label="Unread Messages"
+            value={stats?.unreadMessages ?? 0}
+            loading={loading}
+            accent={!!stats && stats.unreadMessages > 0}
+            icon={
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75}
+                  d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+            }
+          />
+        </div>
+      </section>
+
+      {/* Quick Links */}
+      <section aria-label="Quick actions">
+        <h2 className="text-xs font-medium uppercase tracking-widest text-brown/40 mb-4">Quick Actions</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <QuickLink
+            href="/admin/products/new"
+            label="Add New Product"
+            description="Create a new product listing"
+            icon={
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M12 4v16m8-8H4" />
+              </svg>
+            }
+          />
+          <QuickLink
+            href="/admin/products"
+            label="Manage Products"
+            description="View, edit, or remove products"
+            icon={
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75}
+                  d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+              </svg>
+            }
+          />
+          <QuickLink
+            href="/admin/messages"
+            label="View Messages"
+            description="Read customer contact submissions"
+            icon={
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75}
+                  d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+            }
+          />
+          <QuickLink
+            href="/"
+            label="View Store"
+            description="Open the public-facing storefront"
+            icon={
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75}
+                  d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            }
+          />
+        </div>
+      </section>
+    </div>
+  )
+}
