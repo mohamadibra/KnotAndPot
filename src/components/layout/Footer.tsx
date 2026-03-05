@@ -1,5 +1,8 @@
+'use client'
+
 import Link from 'next/link'
 import Image from 'next/image'
+import { useLanguage } from '@/contexts/LanguageContext'
 import { NewsletterForm } from './NewsletterForm'
 
 const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '+961XXXXXXXX'
@@ -35,16 +38,18 @@ const socialLinks = [
 ]
 
 export function Footer() {
+  const { t, locale } = useLanguage()
+  const localizedHref = (href: string) => `/${locale}${href === '/' ? '' : href}`
+
   return (
-    <footer className="bg-brown text-cream/80" aria-label="Site footer">
+    <footer className="bg-brown text-cream/80 dark:bg-dark-bg dark:border-t dark:border-dark-border" aria-label="Site footer">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
-          {/* Brand */}
           <div className="md:col-span-2">
-            <Link href="/" className="flex items-center gap-3 group w-fit">
+            <Link href={localizedHref('/')} className="flex items-center gap-3 group w-fit">
               <Image
-                src="/logo.png"
-                alt="Knot & Pot"
+                src="/logo3.png"
+                alt={t.common.knotAndPot}
                 width={54}
                 height={72}
                 className="h-14 w-auto object-contain"
@@ -54,7 +59,7 @@ export function Footer() {
               </span>
             </Link>
             <p className="mt-3 text-sm leading-relaxed max-w-xs">
-              Handcrafted macramé art, gypsum sculptures, and curated plant arrangements — each piece made with love and intention.
+              {t.footer.description}
             </p>
             <div className="mt-5 flex items-center gap-4">
               {socialLinks.map(({ label, href, icon }) => (
@@ -72,18 +77,17 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Navigation */}
           <div>
-            <h3 className="font-serif text-cream font-semibold text-lg mb-4">Explore</h3>
+            <h3 className="font-serif text-cream font-semibold text-lg mb-4">{t.footer.explore}</h3>
             <ul className="space-y-2 text-sm" role="list">
               {[
-                { href: '/', label: 'Home' },
-                { href: '/shop', label: 'Shop' },
-                { href: '/about', label: 'About Us' },
-                { href: '/contact', label: 'Contact' },
+                { href: '/', label: t.footer.home },
+                { href: '/shop', label: t.footer.shop },
+                { href: '/about', label: t.footer.aboutUs },
+                { href: '/contact', label: t.footer.contact },
               ].map(({ href, label }) => (
                 <li key={href}>
-                  <Link href={href} className="hover:text-terracotta transition-colors">
+                  <Link href={localizedHref(href)} className="hover:text-terracotta transition-colors">
                     {label}
                   </Link>
                 </li>
@@ -91,9 +95,8 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Contact */}
           <div>
-            <h3 className="font-serif text-cream font-semibold text-lg mb-4">Get in Touch</h3>
+            <h3 className="font-serif text-cream font-semibold text-lg mb-4">{t.footer.getInTouch}</h3>
             <div className="space-y-3 text-sm">
               <p>
                 <a
@@ -102,7 +105,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className="hover:text-terracotta transition-colors"
                 >
-                  WhatsApp: {WHATSAPP}
+                  {t.footer.whatsapp}: {WHATSAPP}
                 </a>
               </p>
               <p>
@@ -110,20 +113,19 @@ export function Footer() {
                   hello@knotandpot.com
                 </a>
               </p>
-              <p>Lebanon, Beirut</p>
+              <p>{t.footer.location}</p>
             </div>
 
-            {/* Newsletter */}
             <div className="mt-6">
-              <h4 className="text-cream text-sm font-semibold mb-2">Newsletter</h4>
+              <h4 className="text-cream text-sm font-semibold mb-2">{t.footer.newsletter}</h4>
               <NewsletterForm />
             </div>
           </div>
         </div>
 
         <div className="border-t border-white/10 mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-cream/40">
-          <p>© {new Date().getFullYear()} Knot &amp; Pot. All rights reserved.</p>
-          <p className="italic">Handcrafted with Soul</p>
+          <p suppressHydrationWarning>&copy; {new Date().getUTCFullYear()} {t.footer.copyright}</p>
+          <p className="italic">{t.footer.tagline}</p>
         </div>
       </div>
     </footer>

@@ -4,6 +4,7 @@ import { Product } from '@/types'
 import { ProductCard } from './ProductCard'
 import { ProductGridSkeleton } from '@/components/ui/LoadingSkeleton'
 import { Button } from '@/components/ui/Button'
+import { useLanguage } from '@/contexts/LanguageContext'
 
 interface ProductGridProps {
   products: Product[]
@@ -20,8 +21,11 @@ export function ProductGrid({
   hasMore = false,
   onLoadMore,
   loadingMore = false,
-  emptyMessage = 'No products found.',
+  emptyMessage,
 }: ProductGridProps) {
+  const { t } = useLanguage()
+  const resolvedEmptyMessage = emptyMessage ?? t.shop.noProducts
+
   if (loading) {
     return <ProductGridSkeleton count={8} />
   }
@@ -30,7 +34,7 @@ export function ProductGrid({
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center">
         <div className="text-6xl mb-4" aria-hidden="true">🌿</div>
-        <p className="text-brown/60 text-lg">{emptyMessage}</p>
+        <p className="text-brown/65 dark:text-cream/65 text-lg">{resolvedEmptyMessage}</p>
       </div>
     )
   }
@@ -51,7 +55,7 @@ export function ProductGrid({
             variant="secondary"
             size="lg"
           >
-            Load More
+            {t.product.loadMore}
           </Button>
         </div>
       )}

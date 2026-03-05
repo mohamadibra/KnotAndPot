@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Marcellus&family=Noto+Naskh+Arabic:wght@400;500;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -15,17 +15,54 @@
 
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5rem; /* offset for fixed navbar */
+    scroll-padding-top: 6rem;
   }
 
   body {
-    @apply font-sans text-brown bg-cream;
+    @apply text-brown bg-cream dark:text-cream dark:bg-dark-bg;
+    font-family: 'Marcellus', Georgia, serif;
+    background-image:
+      radial-gradient(circle at 12% -8%, rgba(196, 122, 90, 0.17), transparent 38%),
+      radial-gradient(circle at 88% 18%, rgba(163, 177, 138, 0.22), transparent 40%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(250, 243, 224, 0));
+    background-attachment: fixed;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
+  .dark body {
+    background-image:
+      radial-gradient(circle at 8% -10%, rgba(196, 122, 90, 0.16), transparent 42%),
+      radial-gradient(circle at 92% 16%, rgba(163, 177, 138, 0.14), transparent 42%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(0, 0, 0, 0));
+  }
+
   h1, h2, h3, h4, h5, h6 {
-    @apply font-serif;
+    @apply font-serif tracking-[0.01em];
+  }
+
+  button, input, textarea, select {
+    font-family: inherit;
+  }
+
+  html[lang='ar'] body,
+  html[lang='ar'] button,
+  html[lang='ar'] input,
+  html[lang='ar'] textarea,
+  html[lang='ar'] select {
+    font-family: 'Noto Naskh Arabic', 'Amiri', serif;
+  }
+
+  html[lang='ar'] h1,
+  html[lang='ar'] h2,
+  html[lang='ar'] h3,
+  html[lang='ar'] h4,
+  html[lang='ar'] h5,
+  html[lang='ar'] h6,
+  html[lang='ar'] .font-serif,
+  html[lang='ar'] .font-sans {
+    font-family: 'Noto Naskh Arabic', 'Amiri', serif;
+    letter-spacing: 0;
   }
 
   *:focus-visible {
@@ -35,45 +72,58 @@
   ::selection {
     @apply bg-terracotta text-white;
   }
+
+  .dark ::selection {
+    @apply bg-terracotta-light text-white;
+  }
 }
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center px-6 py-3 bg-terracotta text-white font-medium rounded-full
-           shadow-sm hover:bg-terracotta-dark hover:shadow-md transition-all duration-200 focus-visible:outline-2 focus-visible:outline-terracotta
+    @apply inline-flex items-center justify-center px-6 py-3 text-white font-medium rounded-full
+           shadow-sm transition-all duration-200 focus-visible:outline-2 focus-visible:outline-terracotta
            disabled:opacity-50 disabled:cursor-not-allowed;
+    background-image: linear-gradient(135deg, #C47A5A, #B66848);
+  }
+
+  .btn-primary:hover {
+    background-image: linear-gradient(135deg, #B66848, #A85F3D);
+    transform: translateY(-1px);
   }
 
   .btn-secondary {
     @apply inline-flex items-center justify-center px-6 py-3 border-2 border-terracotta text-terracotta font-medium
            rounded-full hover:bg-terracotta hover:text-white hover:shadow-sm transition-all duration-200 disabled:opacity-50
-           disabled:cursor-not-allowed;
+           disabled:cursor-not-allowed dark:border-terracotta-light dark:text-terracotta-light dark:hover:bg-terracotta dark:hover:text-white;
   }
 
   .btn-ghost {
     @apply inline-flex items-center justify-center px-4 py-2 text-brown font-medium rounded-lg
-           hover:bg-cream-dark transition-colors duration-200;
+           hover:bg-cream-dark transition-colors duration-200 dark:text-cream dark:hover:bg-dark-surface;
   }
 
   .card {
-    @apply bg-white rounded-2xl shadow-sm overflow-hidden hover:shadow-md transition-shadow duration-300;
+    @apply bg-white/95 rounded-2xl shadow-sm overflow-hidden border border-cream-dark/80
+           hover:shadow-md transition-shadow duration-300 dark:bg-dark-card/95 dark:border-dark-border;
+    backdrop-filter: blur(6px);
   }
 
   .input {
-    @apply w-full px-4 py-3 border border-cream-dark rounded-xl bg-white text-brown placeholder:text-brown/40
-           focus:outline-none focus:border-terracotta transition-colors duration-200;
+    @apply w-full px-4 py-3 border border-cream-dark rounded-xl bg-white/95 text-brown placeholder:text-brown/40
+           focus:outline-none focus:border-terracotta transition-colors duration-200
+           dark:bg-dark-surface dark:border-dark-border dark:text-cream dark:placeholder:text-cream/30;
   }
 
   .label {
-    @apply block text-sm font-medium text-brown/70 mb-1.5;
+    @apply block text-sm font-medium text-brown/70 mb-1.5 dark:text-cream/70;
   }
 
   .section-title {
-    @apply text-3xl md:text-4xl font-serif text-brown;
+    @apply text-3xl md:text-4xl lg:text-5xl font-serif text-brown dark:text-cream text-balance;
   }
 
   .section-subtitle {
-    @apply text-base md:text-lg text-brown/60 font-sans;
+    @apply text-base md:text-lg text-brown/70 font-sans dark:text-cream/60;
   }
 
   .animate-on-scroll {
@@ -84,7 +134,6 @@
     @apply opacity-100 translate-y-0;
   }
 
-  /* Rich text styles */
   .rich-text h1 { @apply text-3xl font-serif mb-4; }
   .rich-text h2 { @apply text-2xl font-serif mb-3; }
   .rich-text h3 { @apply text-xl font-serif mb-2; }
@@ -92,7 +141,10 @@
   .rich-text ul { @apply list-disc ml-5 mb-3 space-y-1; }
   .rich-text ol { @apply list-decimal ml-5 mb-3 space-y-1; }
   .rich-text strong { @apply font-semibold; }
-  .rich-text em    { @apply italic; }
+  .rich-text em { @apply italic; }
+
+  [dir='rtl'] .rich-text ul { @apply ml-0 mr-5; }
+  [dir='rtl'] .rich-text ol { @apply ml-0 mr-5; }
 }
 
 @layer utilities {

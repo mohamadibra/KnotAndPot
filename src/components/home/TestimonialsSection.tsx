@@ -1,37 +1,14 @@
-const testimonials = [
-  {
-    id: 1,
-    name: 'Lara M.',
-    location: 'Beirut',
-    quote:
-      'My macramé wall hanging from Knot & Pot has become the centerpiece of my living room. The quality and care in every knot is incredible.',
-    rating: 5,
-  },
-  {
-    id: 2,
-    name: 'Sara K.',
-    location: 'Dubai',
-    quote:
-      'I ordered a custom gypsum pot set as a gift. The packaging was beautiful, the craftsmanship impeccable. My friend was absolutely in love.',
-    rating: 5,
-  },
-  {
-    id: 3,
-    name: 'Nadia H.',
-    location: 'Paris',
-    quote:
-      'The plant arrangement I received feels like a tiny jungle in a pot. It\'s been three months and everything is thriving. Highly recommend!',
-    rating: 5,
-  },
-]
+'use client'
+
+import { useLanguage } from '@/contexts/LanguageContext'
 
 function StarRating({ count }: { count: number }) {
   return (
-    <div className="flex gap-1" aria-label={`${count} out of 5 stars`}>
+    <div className="flex gap-1" aria-hidden="true">
       {Array.from({ length: 5 }).map((_, i) => (
         <svg
           key={i}
-          className={`w-5 h-5 ${i < count ? 'text-terracotta' : 'text-cream-dark'}`}
+          className={`w-5 h-5 ${i < count ? 'text-terracotta' : 'text-cream-dark dark:text-dark-border'}`}
           fill="currentColor"
           viewBox="0 0 20 20"
           aria-hidden="true"
@@ -44,35 +21,37 @@ function StarRating({ count }: { count: number }) {
 }
 
 export function TestimonialsSection() {
+  const { t } = useLanguage()
+
   return (
     <section className="py-20 px-4 sm:px-6 lg:px-8" aria-labelledby="testimonials-heading">
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-12">
           <h2 id="testimonials-heading" className="section-title mb-3">
-            What People Say
+            {t.testimonials.heading}
           </h2>
           <p className="section-subtitle max-w-xl mx-auto">
-            Every piece carries a piece of us — and our customers feel it.
+            {t.testimonials.subtitle}
           </p>
         </div>
 
         <div className="grid md:grid-cols-3 gap-6">
-          {testimonials.map(({ id, name, location, quote, rating }) => (
+          {t.testimonials.reviews.map((review, index) => (
             <blockquote
-              key={id}
-              className="bg-white rounded-2xl p-8 shadow-sm border border-cream-dark hover:shadow-md transition-shadow"
+              key={index}
+              className="bg-white dark:bg-dark-card rounded-2xl p-8 shadow-sm border border-cream-dark dark:border-dark-border hover:shadow-md transition-shadow"
             >
-              <StarRating count={rating} />
-              <p className="mt-4 text-brown/70 leading-relaxed italic text-base">
-                &ldquo;{quote}&rdquo;
+              <StarRating count={5} />
+              <p className="mt-4 text-brown/70 dark:text-cream/60 leading-relaxed italic text-base">
+                &ldquo;{review.quote}&rdquo;
               </p>
               <footer className="mt-5 flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-terracotta/20 flex items-center justify-center text-terracotta font-serif font-bold text-sm" aria-hidden="true">
-                  {name[0]}
+                  {review.name[0]}
                 </div>
                 <div>
-                  <cite className="not-italic text-brown font-semibold text-sm">{name}</cite>
-                  <p className="text-brown/40 text-xs">{location}</p>
+                  <cite className="not-italic text-brown dark:text-cream font-semibold text-sm">{review.name}</cite>
+                  <p className="text-brown/40 dark:text-cream/30 text-xs">{review.location}</p>
                 </div>
               </footer>
             </blockquote>

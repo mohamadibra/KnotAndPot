@@ -1,29 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-
-// Extend JSX to support model-viewer web component
-declare global {
-  namespace JSX {
-    interface IntrinsicElements {
-      'model-viewer': React.DetailedHTMLProps<
-        React.HTMLAttributes<HTMLElement> & {
-          src?: string
-          alt?: string
-          'auto-rotate'?: boolean | string
-          'camera-controls'?: boolean | string
-          ar?: boolean | string
-          'ar-modes'?: string
-          'shadow-intensity'?: string
-          exposure?: string
-          style?: React.CSSProperties
-          poster?: string
-        },
-        HTMLElement
-      >
-    }
-  }
-}
+import { useLanguage } from '@/contexts/LanguageContext'
 
 interface ModelViewerProps {
   src: string
@@ -33,9 +11,9 @@ interface ModelViewerProps {
 
 export function ModelViewer({ src, alt, poster }: ModelViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null)
+  const { t } = useLanguage()
 
   useEffect(() => {
-    // Load model-viewer script if not already loaded
     if (!document.querySelector('script[src*="model-viewer"]')) {
       const script = document.createElement('script')
       script.type = 'module'
@@ -45,7 +23,7 @@ export function ModelViewer({ src, alt, poster }: ModelViewerProps) {
   }, [])
 
   return (
-    <div ref={containerRef} className="w-full rounded-2xl overflow-hidden bg-cream-dark">
+    <div ref={containerRef} className="w-full rounded-2xl overflow-hidden bg-cream-dark dark:bg-dark-surface">
       <model-viewer
         src={src}
         alt={alt}
@@ -61,9 +39,9 @@ export function ModelViewer({ src, alt, poster }: ModelViewerProps) {
         <button
           slot="ar-button"
           className="absolute bottom-4 right-4 btn-primary text-sm"
-          aria-label="View in AR"
+          aria-label={t.product.viewInAr}
         >
-          View in AR
+          {t.product.viewInAr}
         </button>
       </model-viewer>
     </div>

@@ -226,9 +226,7 @@ export async function PUT(
     }
 
     // --- Update Firestore ---
-    const updateData: Partial<Omit<Product, 'id' | 'createdAt'>> & {
-      updatedAt: FirebaseFirestore.FieldValue
-    } = {
+    const updateData: FirebaseFirestore.UpdateData<FirebaseFirestore.DocumentData> = {
       name,
       description,
       price,

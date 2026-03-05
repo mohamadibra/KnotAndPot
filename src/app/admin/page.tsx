@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Skeleton } from '@/components/ui/LoadingSkeleton'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
+import { useLanguage } from '@/contexts/LanguageContext'
 
 interface AdminStats {
   totalProducts: number
@@ -18,20 +19,21 @@ interface StatCardProps {
   icon: React.ReactNode
   accent?: boolean
   loading: boolean
+  numberLocale: string
 }
 
-function StatCard({ label, value, icon, accent = false, loading }: StatCardProps) {
+function StatCard({ label, value, icon, accent = false, loading, numberLocale }: StatCardProps) {
   return (
-    <div className={`bg-white rounded-2xl p-6 shadow-sm flex items-start gap-4 ${accent ? 'ring-2 ring-terracotta/30' : ''}`}>
-      <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${accent ? 'bg-terracotta text-white' : 'bg-cream text-terracotta'}`}>
+    <div className={`bg-white dark:bg-dark-card rounded-2xl p-6 shadow-sm flex items-start gap-4 border border-cream-dark dark:border-dark-border ${accent ? 'ring-2 ring-terracotta/30' : ''}`}>
+      <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${accent ? 'bg-terracotta text-white' : 'bg-cream dark:bg-dark-surface text-terracotta'}`}>
         {icon}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-sm text-brown/60 font-medium">{label}</p>
+        <p className="text-sm text-brown/60 dark:text-cream/60 font-medium">{label}</p>
         {loading ? (
           <Skeleton className="h-8 w-16 mt-1" />
         ) : (
-          <p className="text-3xl font-serif text-brown mt-0.5">{value.toLocaleString()}</p>
+          <p className="text-3xl font-serif text-brown dark:text-cream mt-0.5">{value.toLocaleString(numberLocale)}</p>
         )}
       </div>
     </div>
@@ -49,16 +51,16 @@ function QuickLink({ href, label, description, icon }: QuickLinkProps) {
   return (
     <Link
       href={href}
-      className="group bg-white rounded-2xl p-6 shadow-sm flex items-center gap-4 hover:shadow-md hover:ring-2 hover:ring-terracotta/30 transition-all duration-200"
+      className="group bg-white dark:bg-dark-card rounded-2xl p-6 shadow-sm border border-cream-dark dark:border-dark-border flex items-center gap-4 hover:shadow-md hover:ring-2 hover:ring-terracotta/30 transition-all duration-200"
     >
       <div className="w-12 h-12 rounded-xl bg-sage/20 text-sage flex items-center justify-center shrink-0 group-hover:bg-sage group-hover:text-white transition-colors duration-200">
         {icon}
       </div>
       <div>
-        <p className="font-medium text-brown group-hover:text-terracotta transition-colors duration-200">{label}</p>
-        <p className="text-sm text-brown/50 mt-0.5">{description}</p>
+        <p className="font-medium text-brown dark:text-cream group-hover:text-terracotta transition-colors duration-200">{label}</p>
+        <p className="text-sm text-brown/50 dark:text-cream/50 mt-0.5">{description}</p>
       </div>
-      <svg className="w-5 h-5 text-brown/30 ml-auto group-hover:text-terracotta transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <svg className="w-5 h-5 text-brown/30 dark:text-cream/30 ml-auto group-hover:text-terracotta transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
       </svg>
     </Link>
@@ -69,6 +71,8 @@ export default function AdminDashboardPage() {
   const [stats, setStats] = useState<AdminStats | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const { t, locale } = useLanguage()
+  const numberLocale = locale === 'ar' ? 'ar-LB' : 'en-US'
 
   useEffect(() => {
     async function fetchStats() {
@@ -78,37 +82,35 @@ export default function AdminDashboardPage() {
         const data: AdminStats = await res.json()
         setStats(data)
       } catch {
-        setError('Could not load dashboard stats. Please refresh.')
+        setError(t.admin.statsError)
       } finally {
         setLoading(false)
       }
     }
     fetchStats()
-  }, [])
+  }, [t.admin.statsError])
 
   return (
     <div className="max-w-5xl mx-auto space-y-8">
-      {/* Header */}
       <div>
-        <h1 className="text-3xl font-serif text-brown">Dashboard</h1>
-        <p className="text-brown/60 mt-1 text-sm">Welcome back. Here&apos;s an overview of your store.</p>
+        <h1 className="text-3xl font-serif text-brown dark:text-cream">{t.admin.dashboard}</h1>
+        <p className="text-brown/60 dark:text-cream/60 mt-1 text-sm">{t.admin.welcomeBack}</p>
       </div>
 
-      {/* Error */}
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700">
           {error}
         </div>
       )}
 
-      {/* Stats grid */}
-      <section aria-label="Store statistics">
-        <h2 className="text-xs font-medium uppercase tracking-widest text-brown/40 mb-4">Overview</h2>
+      <section aria-label={t.admin.overview}>
+        <h2 className="text-xs font-medium uppercase tracking-widest text-brown/40 dark:text-cream/40 mb-4">{t.admin.overview}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
-            label="Total Products"
+            label={t.admin.totalProducts}
             value={stats?.totalProducts ?? 0}
             loading={loading}
+            numberLocale={numberLocale}
             icon={
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75}
@@ -117,10 +119,11 @@ export default function AdminDashboardPage() {
             }
           />
           <StatCard
-            label="Published"
+            label={t.admin.published}
             value={stats?.publishedProducts ?? 0}
             loading={loading}
             accent
+            numberLocale={numberLocale}
             icon={
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75}
@@ -129,9 +132,10 @@ export default function AdminDashboardPage() {
             }
           />
           <StatCard
-            label="Total Messages"
+            label={t.admin.totalMessages}
             value={stats?.totalMessages ?? 0}
             loading={loading}
+            numberLocale={numberLocale}
             icon={
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75}
@@ -140,10 +144,11 @@ export default function AdminDashboardPage() {
             }
           />
           <StatCard
-            label="Unread Messages"
+            label={t.admin.unreadMessages}
             value={stats?.unreadMessages ?? 0}
             loading={loading}
             accent={!!stats && stats.unreadMessages > 0}
+            numberLocale={numberLocale}
             icon={
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75}
@@ -154,14 +159,13 @@ export default function AdminDashboardPage() {
         </div>
       </section>
 
-      {/* Quick Links */}
-      <section aria-label="Quick actions">
-        <h2 className="text-xs font-medium uppercase tracking-widest text-brown/40 mb-4">Quick Actions</h2>
+      <section aria-label={t.admin.quickActions}>
+        <h2 className="text-xs font-medium uppercase tracking-widest text-brown/40 dark:text-cream/40 mb-4">{t.admin.quickActions}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <QuickLink
             href="/admin/products/new"
-            label="Add New Product"
-            description="Create a new product listing"
+            label={t.admin.addNewProduct}
+            description={t.admin.addNewProductDesc}
             icon={
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M12 4v16m8-8H4" />
@@ -170,8 +174,8 @@ export default function AdminDashboardPage() {
           />
           <QuickLink
             href="/admin/products"
-            label="Manage Products"
-            description="View, edit, or remove products"
+            label={t.admin.manageProducts}
+            description={t.admin.manageProductsDesc}
             icon={
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75}
@@ -181,8 +185,8 @@ export default function AdminDashboardPage() {
           />
           <QuickLink
             href="/admin/messages"
-            label="View Messages"
-            description="Read customer contact submissions"
+            label={t.admin.viewMessages}
+            description={t.admin.viewMessagesDesc}
             icon={
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75}
@@ -191,9 +195,9 @@ export default function AdminDashboardPage() {
             }
           />
           <QuickLink
-            href="/"
-            label="View Store"
-            description="Open the public-facing storefront"
+            href={`/${locale}`}
+            label={t.admin.viewStore}
+            description={t.admin.viewStoreDesc}
             icon={
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75}

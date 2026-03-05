@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { getAdminDb } from '@/lib/firebaseAdmin'
 import { ProductDetailClient } from '@/components/product/ProductDetailClient'
 import { Product } from '@/types'
+import { getRequestLocale } from '@/lib/requestState'
 
 interface PageProps {
   params: Promise<{ productId: string }>
@@ -69,10 +70,11 @@ async function getRelatedProducts(category: string, excludeId: string): Promise<
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const locale = await getRequestLocale()
   const { productId } = await params
   const product = await getProduct(productId)
   if (!product) {
-    return { title: 'Product Not Found' }
+    return { title: locale === 'ar' ? 'المنتج غير موجود' : 'Product Not Found' }
   }
   const description = product.description.replace(/<[^>]+>/g, '').slice(0, 160)
   return {

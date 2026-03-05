@@ -6,6 +6,7 @@ const config: Config = {
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
   ],
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
@@ -19,10 +20,15 @@ const config: Config = {
         'sage-light': '#B8C9A0',
         'sage-dark': '#8A9A72',
         'cream-dark': '#EDE3C8',
+        'dark-bg': '#1A1412',
+        'dark-surface': '#2A2118',
+        'dark-card': '#332A22',
+        'dark-border': '#4A3F35',
       },
       fontFamily: {
-        serif: ['Playfair Display', 'Georgia', 'serif'],
-        sans: ['DM Sans', 'Inter', 'system-ui', 'sans-serif'],
+        serif: ['Marcellus', 'Georgia', 'serif'],
+        'serif-ar': ['Noto Naskh Arabic', 'Amiri', 'serif'],
+        sans: ['Marcellus', 'Georgia', 'serif'],
       },
       animation: {
         'fade-in': 'fadeIn 0.6s ease-in-out',
